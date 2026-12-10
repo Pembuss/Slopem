@@ -1,0 +1,133 @@
+import type { Pt, Segment, Sport, Stats } from './types'
+
+const R = 6371008.8
+const rad = (d: number) => (d * Math.PI) / 180
+
+export function haversine(a: Pt, b: Pt): number {
+  const dLat = rad(b.lat - a.lat)
+  const dLon = rad(b.lon - a.lon)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** Moving average of altitude to suppress GPS/barometer noise. */
+export function smoothAlt(points: Pt[], window = 5): (number | null)[] {
+  return points.map((_, i) => {
+    let sum = 0
+    let n = 0
+    for (let j = Math.max(0, i - window); j <= Math.min(points.length - 1, i + window); j++) {
+      const a = points[j].alt
+      if (a !== null) {
+        sum += a
+        n++
+      }
+    }
+    return n ? sum / n : null
+  })
+}
+
+const MOVING_MPS: Record<Sport, number> = { ski: 0.8, snowboard: 0.8, hike: 0.3, bike: 0.8 }
+const ELEV_THRESHOLD = 3 // m hysteresis for ascent/descent
+
+/** Speed between two points: prefer position delta (GPS doppler speed is often null). */
+function legSpeed(a: Pt, b: Pt, d: number): number {
+  const dt = (b.t - a.t) / 1000
+  if (dt <= 0) return 0
+  return b.speed !== null && b.speed >= 0 ? b.speed : d / dt
+}
+
+export function detectSegments(points: Pt[], alt: (number | null)[], minVertical = 30): Segment[] {
+  const segs: Segment[] = []
+  if (points.length < 2) return segs
+  let dir: 'down' | 'up' | null = null
+  let start = 0
+  let ref = alt.find((a) => a !== null) ?? null
+  let extreme = ref // running min while descending / max while ascending
+
+  const close = (end: number, kind: 'run' | 'lift') => {
+    let distance = 0
+    let maxSpeed = 0
+    for (let i = start + 1; i <= end; i++) {
+      const d = haversine(points[i - 1], points[i])
+      distance += d
+      maxSpeed = Math.max(maxSpeed, legSpeed(points[i - 1], points[i], d))
+    }
+    const a0 = alt[start]
+    const a1 = alt[end]
+    const vertical = a0 !== null && a1 !== null ? Math.abs(a1 - a0) : 0
+    const duration = (points[end].t - points[start].t) / 1000
+    if (vertical >= minVertical && duration > 0) {
+      segs.push({ kind, from: start, to: end, distance, duration, vertical, maxSpeed, avgSpeed: distance / duration })
+    }
+  }
+
+  for (let i = 1; i < points.length; i++) {
+    const a = alt[i]
+    if (a === null || ref === null || extreme === null) continue
+    if (dir === null) {
+      if (a - ref <= -ELEV_THRESHOLD * 2) { dir = 'down'; extreme = a }
+      else if (a - ref >= ELEV_THRESHOLD * 2) { dir = 'up'; extreme = a }
+      else if (Math.abs(a - ref) < 1) ref = a
+      continue
+    }
+    if (dir === 'down') {
+      if (a < extreme) extreme = a
+      else if (a - extreme > ELEV_THRESHOLD * 2) { close(i - 1, 'run'); dir = 'up'; start = i - 1; extreme = a }
+    } else {
+      if (a > extreme) extreme = a
+      else if (extreme - a > ELEV_THRESHOLD * 2) { close(i - 1, 'lift'); dir = 'down'; start = i - 1; extreme = a }
+    }
+  }
+  if (dir) close(points.length - 1, dir === 'down' ? 'run' : 'lift')
+  return segs
+}
+
+export function computeStats(points: Pt[], sport: Sport): Stats {
+  const empty: Stats = { distance: 0, elapsed: 0, movingTime: 0, ascent: 0, descent: 0, maxSpeed: 0, avgSpeed: 0, maxAlt: null, minAlt: null, segments: [] }
+  if (points.length < 2) return empty
+  const alt = smoothAlt(points)
+  let distance = 0
+  let movingTime = 0
+  let maxSpeed = 0
+  for (let i = 1; i < points.length; i++) {
+    const d = haversine(points[i - 1], points[i])
+    const dt = (points[i].t - points[i - 1].t) / 1000
+    const v = legSpeed(points[i - 1], points[i], d)
+    distance += d
+    if (v >= MOVING_MPS[sport] && dt > 0 && dt < 60) movingTime += dt
+    // ignore physically implausible spikes
+    if (v < 60) maxSpeed = Math.max(maxSpeed, v)
+  }
+  let ascent = 0
+  let descent = 0
+  let ref: number | null = null
+  for (const a of alt) {
+    if (a === null) continue
+    if (ref === null) { ref = a; continue }
+    if (a - ref >= ELEV_THRESHOLD) { ascent += a - ref; ref = a }
+    else if (ref - a >= ELEV_THRESHOLD) { descent += ref - a; ref = a }
+  }
+  const alts = alt.filter((a): a is number => a !== null)
+  const segments = sport === 'ski' || sport === 'snowboard' ? detectSegments(points, alt) : []
+  return {
+    distance,
+    elapsed: (points[points.length - 1].t - points[0].t) / 1000,
+    movingTime,
+    ascent,
+    descent,
+    maxSpeed,
+    avgSpeed: movingTime > 0 ? distance / movingTime : 0,
+    maxAlt: alts.length ? Math.max(...alts) : null,
+    minAlt: alts.length ? Math.min(...alts) : null,
+    segments,
+  }
+}
+
+export const fmtDist = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`)
+export const fmtSpeed = (mps: number) => `${(mps * 3.6).toFixed(1)} km/h`
+export function fmtDur(s: number): string {
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = Math.floor(s % 60)
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
+}

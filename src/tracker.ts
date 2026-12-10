@@ -1,0 +1,117 @@
+import { clearDraft, loadDraft, saveActivity, saveDraft } from './db'
+import { computeStats } from './stats'
+import type { Activity, Pt, Sport } from './types'
+
+type Listener = () => void
+
+/** GPS recorder. Works fully offline: only the device GPS is used. */
+class Tracker {
+  sport: Sport = 'ski'
+  startedAt = 0
+  points: Pt[] = []
+  status: 'idle' | 'recording' | 'paused' = 'idle'
+  error: string | null = null
+  private watchId: number | null = null
+  private wake: WakeLockSentinel | null = null
+  private listeners = new Set<Listener>()
+  private sinceSave = 0
+
+  subscribe(fn: Listener) { this.listeners.add(fn); return () => { this.listeners.delete(fn) } }
+  private emit() { this.listeners.forEach((l) => l()) }
+
+  async restore() {
+    const d = await loadDraft()
+    if (d && d.points.length) {
+      this.sport = d.sport
+      this.startedAt = d.startedAt
+      this.points = d.points
+      this.status = 'paused' // user decides: resume or finish
+      this.emit()
+    }
+  }
+
+  start(sport: Sport) {
+    this.sport = sport
+    this.startedAt = Date.now()
+    this.points = []
+    this.resume()
+  }
+
+  resume() {
+    if (!('geolocation' in navigator)) { this.error = 'geolocation-unsupported'; this.emit(); return }
+    this.error = null
+    this.status = 'recording'
+    this.watchId = navigator.geolocation.watchPosition(
+      (p) => this.onPos(p),
+      (e) => { this.error = e.code === 1 ? 'permission-denied' : 'gps-error'; this.emit() },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
+    )
+    void this.lockScreen()
+    this.emit()
+  }
+
+  pause() {
+    this.stopWatch()
+    this.status = 'paused'
+    void this.persist()
+    this.emit()
+  }
+
+  private onPos(p: GeolocationPosition) {
+    const c = p.coords
+    if (c.accuracy > 40) return // drop poor fixes
+    const last = this.points[this.points.length - 1]
+    if (last && p.timestamp - last.t < 800) return
+    this.points.push({ t: p.timestamp, lat: c.latitude, lon: c.longitude, alt: c.altitude, speed: c.speed, acc: c.accuracy })
+    if (++this.sinceSave >= 10) { this.sinceSave = 0; void this.persist() }
+    this.emit()
+  }
+
+  private persist() { return saveDraft({ sport: this.sport, startedAt: this.startedAt, points: this.points }) }
+
+  async finish(): Promise<Activity | null> {
+    this.stopWatch()
+    const points = this.points
+    const sport = this.sport
+    let result: Activity | null = null
+    if (points.length >= 2) {
+      result = {
+        id: crypto.randomUUID(),
+        sport,
+        startedAt: points[0].t,
+        endedAt: points[points.length - 1].t,
+        points,
+        stats: computeStats(points, sport),
+        updatedAt: Date.now(),
+        synced: false,
+      }
+      await saveActivity(result)
+    }
+    await clearDraft()
+    this.points = []
+    this.status = 'idle'
+    this.emit()
+    return result
+  }
+
+  async discard() {
+    this.stopWatch()
+    await clearDraft()
+    this.points = []
+    this.status = 'idle'
+    this.emit()
+  }
+
+  private stopWatch() {
+    if (this.watchId !== null) navigator.geolocation.clearWatch(this.watchId)
+    this.watchId = null
+    void this.wake?.release().catch(() => {})
+    this.wake = null
+  }
+
+  private async lockScreen() {
+    try { this.wake = (await navigator.wakeLock?.request('screen')) ?? null } catch { /* not critical */ }
+  }
+}
+
+export const tracker = new Tracker()
