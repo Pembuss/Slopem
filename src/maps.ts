@@ -5,8 +5,10 @@ import { PMTiles } from 'pmtiles'
 import { deleteRegionRecord, deleteTiles, getTile, listRegions, putRegion, putTile } from './db'
 import type { Region } from './types'
 
-export const PMTILES_URL = (import.meta.env.VITE_PMTILES_URL as string | undefined) || ''
-export const MAX_ZOOM = 14
+// Default: Slovakia extract (zoom 0-11) shipped with the app and served from the same origin (no CORS needed).
+const rawUrl = (import.meta.env.VITE_PMTILES_URL as string | undefined) || `${import.meta.env.BASE_URL}maps/slovakia.pmtiles`
+export const PMTILES_URL = new URL(rawUrl, location.href).href
+export const MAX_ZOOM = Number(import.meta.env.VITE_PMTILES_MAXZOOM) || 11
 export const MAX_TILES = 6000
 
 const archive = PMTILES_URL ? new PMTiles(PMTILES_URL) : null
