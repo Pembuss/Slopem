@@ -114,7 +114,7 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
           </select>
           <button className="ghost" onClick={() => file.current?.click()}>{t('importGpx')}</button>
         </div>
-        <input ref={file} type="file" multiple accept=".slopes,.gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); if (f.length) void doImport(f); e.target.value = '' }} />
+        <input ref={file} type="file" multiple hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); if (f.length) void doImport(f); e.target.value = '' }} />
         {msg && <p className="hint" role="status">{msg}</p>}
       </div>
     </section>
