@@ -26,6 +26,9 @@ export function smoothAlt(points: Pt[], window = 5): (number | null)[] {
   })
 }
 
+/** Physically plausible top speed per sport (m/s); faster fixes are GPS jumps. */
+export const SPEED_LIMIT: Record<Sport, number> = { ski: 45, snowboard: 45, hike: 8, bike: 25 }
+
 const MOVING_MPS: Record<Sport, number> = { ski: 0.8, snowboard: 0.8, hike: 0.3, bike: 0.8 }
 const ELEV_THRESHOLD = 3 // m hysteresis for ascent/descent
 
@@ -95,8 +98,8 @@ export function computeStats(points: Pt[], sport: Sport): Stats {
     const v = legSpeed(points[i - 1], points[i], d)
     distance += d
     if (v >= MOVING_MPS[sport] && dt > 0 && dt < 60) movingTime += dt
-    // ignore physically implausible spikes
-    if (v < 60) maxSpeed = Math.max(maxSpeed, v)
+    // ignore physically implausible spikes (limit depends on sport)
+    if (v < SPEED_LIMIT[sport]) maxSpeed = Math.max(maxSpeed, v)
   }
   let ascent = 0
   let descent = 0

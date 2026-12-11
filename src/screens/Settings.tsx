@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang } from '../i18n'
+import { getAutoPause, setAutoPause } from '../prefs'
 import { supabase, syncAll, syncConfigured } from '../sync'
 
 export function SettingsScreen() {
@@ -9,6 +10,7 @@ export function SettingsScreen() {
   const [pw, setPw] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
+  const [auto, setAuto] = useState(getAutoPause())
 
   useEffect(() => {
     if (!supabase) return
@@ -29,6 +31,18 @@ export function SettingsScreen() {
         <div className="sports">
           {(['sk', 'en'] as const).map((l) => <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
         </div>
+      </div>
+      <div className="card">
+        <label className="check">
+          <input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); setAutoPause(e.target.checked) }} />
+          <span><b>{t('autoPause')}</b><small>{t('autoPauseHint')}</small></span>
+        </label>
+      </div>
+      <div className="card">
+        <h3>{t('installTitle')}</h3>
+        <p className="hint">{t('installNote')}</p>
+        <p>{t('installAndroid')}</p>
+        <p>{t('installIos')}</p>
       </div>
       <div className="card">
         <h3>{t('account')}</h3>

@@ -2,7 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
 import { tracker } from './tracker'
 
 export function useTracker() {
-  useSyncExternalStore((f) => tracker.subscribe(f), () => tracker.points.length + tracker.status + (tracker.error ?? ''))
+  useSyncExternalStore((f) => tracker.subscribe(f), () => `${tracker.points.length}|${tracker.status}|${tracker.error ?? ''}|${tracker.lastAcc ?? ''}|${tracker.autoPaused}|${tracker.liveSpeed ?? ''}`)
   return tracker
 }
 

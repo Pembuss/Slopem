@@ -1,5 +1,6 @@
 import { clearDraft, loadDraft, saveActivity, saveDraft } from './db'
-import { computeStats } from './stats'
+import { getAutoPause } from './prefs'
+import { computeStats, haversine, SPEED_LIMIT } from './stats'
 import type { Activity, Pt, Sport } from './types'
 
 type Listener = () => void
@@ -11,6 +12,10 @@ class Tracker {
   points: Pt[] = []
   status: 'idle' | 'recording' | 'paused' = 'idle'
   error: string | null = null
+  lastAcc: number | null = null // accuracy of the latest fix, m
+  liveSpeed: number | null = null // m/s, from GPS or derived from the last two points
+  autoPaused = false
+  private stillSince: number | null = null
   private watchId: number | null = null
   private wake: WakeLockSentinel | null = null
   private listeners = new Set<Listener>()
@@ -40,6 +45,8 @@ class Tracker {
   resume() {
     if (!('geolocation' in navigator)) { this.error = 'geolocation-unsupported'; this.emit(); return }
     this.error = null
+    this.autoPaused = false
+    this.stillSince = null
     this.status = 'recording'
     this.watchId = navigator.geolocation.watchPosition(
       (p) => this.onPos(p),
@@ -59,10 +66,30 @@ class Tracker {
 
   private onPos(p: GeolocationPosition) {
     const c = p.coords
-    if (c.accuracy > 40) return // drop poor fixes
+    this.lastAcc = c.accuracy
+    if (c.accuracy > 40) { this.emit(); return } // drop poor fixes, but keep the signal indicator live
     const last = this.points[this.points.length - 1]
-    if (last && p.timestamp - last.t < 800) return
-    this.points.push({ t: p.timestamp, lat: c.latitude, lon: c.longitude, alt: c.altitude, speed: c.speed, acc: c.accuracy })
+    let derived: number | null = null
+    if (last) {
+      const dt = (p.timestamp - last.t) / 1000
+      if (dt < 0.8) return
+      const cand = { t: p.timestamp, lat: c.latitude, lon: c.longitude, alt: c.altitude, speed: c.speed, acc: c.accuracy }
+      derived = haversine(last, cand) / dt
+      if (derived > SPEED_LIMIT[this.sport]) return // GPS jump, not real movement
+    }
+    const speed = c.speed ?? derived
+    this.liveSpeed = speed
+    if (speed !== null && getAutoPause()) {
+      if (speed < 0.5) {
+        this.stillSince ??= p.timestamp
+        if (p.timestamp - this.stillSince > 15000) this.autoPaused = true
+      } else if (speed > 1.0) {
+        this.stillSince = null
+        this.autoPaused = false
+      }
+    }
+    if (this.autoPaused) { this.emit(); return } // standing still: GPS drift must not add distance
+    this.points.push({ t: p.timestamp, lat: c.latitude, lon: c.longitude, alt: c.altitude, speed: c.speed ?? derived, acc: c.accuracy })
     if (++this.sinceSave >= 10) { this.sinceSave = 0; void this.persist() }
     this.emit()
   }
@@ -90,6 +117,10 @@ class Tracker {
     await clearDraft()
     this.points = []
     this.status = 'idle'
+    this.error = null
+    this.lastAcc = null
+    this.liveSpeed = null
+    this.autoPaused = false
     this.emit()
     return result
   }
@@ -99,6 +130,10 @@ class Tracker {
     await clearDraft()
     this.points = []
     this.status = 'idle'
+    this.error = null
+    this.lastAcc = null
+    this.liveSpeed = null
+    this.autoPaused = false
     this.emit()
   }
 

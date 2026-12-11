@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { allActivitiesRaw, saveActivity } from './db'
 import type { Activity } from './types'
@@ -39,4 +40,16 @@ export async function syncAll(): Promise<{ pushed: number; pulled: number }> {
     pulled++
   }
   return { pushed, pulled }
+}
+
+/** True when sync is configured and a user is signed in. */
+export function useSignedIn(): boolean {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (!supabase) return
+    void supabase.auth.getSession().then(({ data }) => setOn(Boolean(data.session)))
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setOn(Boolean(s)))
+    return () => data.subscription.unsubscribe()
+  }, [])
+  return on
 }

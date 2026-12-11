@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { allActivitiesRaw, getActivity, listActivities, removeActivity, saveActivity } from '../db'
 import { download, fromGpx, toGpx } from '../gpx'
-import { useLang } from '../i18n'
+import { useLang, type Key } from '../i18n'
 import { MapView } from '../MapView'
+import { computeBadges } from '../badges'
 import { Profile } from '../Profile'
+import { Report } from '../Report'
+import { useSignedIn } from '../sync'
 import { fmtDist, fmtDur, fmtSpeed } from '../stats'
 import { SPORTS, type Activity, type Sport } from '../types'
 
-const ICON: Record<Sport, string> = { ski: '⛷', snowboard: '🏂', hike: '🥾', bike: '🚴' }
+const ICON: Record<Sport, string> = { ski: '⛷\uFE0F', snowboard: '🏂', hike: '🥾', bike: '🚴' }
 
-export function HistoryScreen() {
+export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen: (id: string | null) => void }) {
   const { t } = useLang()
   const [items, setItems] = useState<Activity[]>([])
-  const [open, setOpen] = useState<string | null>(null)
+  const signedIn = useSignedIn()
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const reload = () => void listActivities().then(setItems)
@@ -54,6 +57,16 @@ export function HistoryScreen() {
           </div>
         )
       })}
+      {items.length > 0 && (
+        <div className="card">
+          <h3>{t('badges')}</h3>
+          <div className="badges">
+            {computeBadges(items).map((b) => (
+              <span key={b.id} className={b.earned ? 'badge on' : 'badge'}>{b.earned ? '🏅' : '🔒'} {t(b.id as Key)}</span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="row">
         <button className="ghost" onClick={() => file.current?.click()}>{t('importGpx')}</button>
         <input ref={file} type="file" accept=".gpx,application/gpx+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f); e.target.value = '' }} />
@@ -65,7 +78,7 @@ export function HistoryScreen() {
           <span className="ico">{ICON[a.sport]}</span>
           <span>
             <b>{new Date(a.startedAt).toLocaleString()}</b>
-            <small>{fmtDist(a.stats.distance)} · {fmtDur(a.stats.elapsed)} · ↓{Math.round(a.stats.descent)} m {a.synced ? '' : `· ${t('unsynced')}`}</small>
+            <small>{fmtDist(a.stats.distance)} · {fmtDur(a.stats.elapsed)} · ↓{Math.round(a.stats.descent)} m {signedIn && !a.synced ? `· ${t('unsynced')}` : ''}</small>
           </span>
         </button>
       ))}
@@ -76,6 +89,7 @@ export function HistoryScreen() {
 function Detail({ id, onBack }: { id: string; onBack: () => void }) {
   const { t } = useLang()
   const [a, setA] = useState<Activity | null>(null)
+  const [rep, setRep] = useState(false)
   useEffect(() => { void getActivity(id).then((x) => setA(x ?? null)) }, [id])
   if (!a) return null
   const s = a.stats
@@ -105,9 +119,11 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
         </div>
       )}
       <div className="row">
+        <button className="ghost" onClick={() => setRep(true)}>{t('report')}</button>
         <button className="ghost" onClick={() => download(`${a.sport}-${new Date(a.startedAt).toISOString().slice(0, 10)}.gpx`, toGpx(a))}>{t('exportGpx')}</button>
         <button className="ghost danger" onClick={async () => { if (confirm(t('confirmDelete'))) { await removeActivity(a.id); onBack() } }}>{t('delete')}</button>
       </div>
+      {rep && <Report a={a} onClose={() => setRep(false)} />}
     </section>
   )
 }

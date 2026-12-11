@@ -18,6 +18,14 @@ const sk = {
   tooBig: 'Oblasť je príliš veľká. Priblíž mapu.', tiles: 'dlaždíc', noMapSource: 'Zdroj mapy nie je nastavený (VITE_PMTILES_URL).',
   back: 'Späť', cancel: 'Zrušiť', units: 'Jednotky', privacyNote: 'Polohy sa odosielajú len do tvojho účtu po prihlásení. Bez účtu ostávajú len v zariadení.',
   mapOnline: 'Mapa vyžaduje sieť alebo stiahnutú oblasť.', startedAt: 'Začiatok', importOk: 'Importované', importFail: 'Import zlyhal',
+  quickStart: 'Ťukni na šport a záznam sa spustí', toastSaved: 'Aktivita uložená', toastShort: 'Záznam bol príliš krátky, nič sa neuložilo', view: 'Zobraziť',
+  signal: 'GPS signál', sigGood: 'dobrý', sigFair: 'slabší', sigBad: 'slabý', sigNone: 'čakám',
+  autoPause: 'Automatická pauza', autoPauseHint: 'Pri státí sa body nezapisujú, aby GPS šum nepridával vzdialenosť.', autoPaused: 'Auto-pauza: stojíš',
+  screenHint: 'Nechaj appku otvorenú. Zamknutá obrazovka môže záznam vo webovej verzii prerušiť.',
+  installTitle: 'Inštalácia do telefónu', installNote: 'Nainštalovaná appka sa spustí ako aplikácia a stabilnejšie drží GPS.',
+  installAndroid: 'Android (Chrome): menu ⋮ → Pridať na plochu / Inštalovať aplikáciu.', installIos: 'iPhone (Safari): tlačidlo Zdieľať → Pridať na plochu.',
+  report: 'Report', copy: 'Kopírovať', copied: 'Skopírované', download: 'Stiahnuť', print: 'Tlačiť', close: 'Zavrieť', speedChart: 'Rýchlosť', altChart: 'Výška',
+  badges: 'Odznaky', bFirst: 'Prvý záznam', bKm10: '10 km spolu', bKm100: '100 km spolu', bVert10k: '10 000 m klesania', bRuns10: '10 zjazdov v jednom dni', bFast80: 'Rýchlosť 80 km/h', bLong: 'Aktivita nad 3 hodiny', bestRun: 'Najlepší zjazd',
 }
 type Dict = typeof sk
 const en: Dict = {
@@ -38,6 +46,14 @@ const en: Dict = {
   tooBig: 'Area is too large. Zoom in.', tiles: 'tiles', noMapSource: 'Map source is not set (VITE_PMTILES_URL).',
   back: 'Back', cancel: 'Cancel', units: 'Units', privacyNote: 'Locations are sent only to your own account after sign-in. Without an account they stay on this device.',
   mapOnline: 'Map needs network or a downloaded area.', startedAt: 'Started', importOk: 'Imported', importFail: 'Import failed',
+  quickStart: 'Tap a sport to start recording', toastSaved: 'Activity saved', toastShort: 'Recording was too short, nothing saved', view: 'View',
+  signal: 'GPS signal', sigGood: 'good', sigFair: 'fair', sigBad: 'weak', sigNone: 'waiting',
+  autoPause: 'Auto-pause', autoPauseHint: 'Points are not recorded while standing still, so GPS noise adds no distance.', autoPaused: 'Auto-paused: standing still',
+  screenHint: 'Keep the app open. A locked screen can interrupt recording in the web version.',
+  installTitle: 'Install on your phone', installNote: 'An installed app launches like a native one and holds GPS more reliably.',
+  installAndroid: 'Android (Chrome): menu ⋮ → Add to Home screen / Install app.', installIos: 'iPhone (Safari): Share button → Add to Home Screen.',
+  report: 'Report', copy: 'Copy', copied: 'Copied', download: 'Download', print: 'Print', close: 'Close', speedChart: 'Speed', altChart: 'Altitude',
+  badges: 'Badges', bFirst: 'First recording', bKm10: '10 km total', bKm100: '100 km total', bVert10k: '10,000 m descent', bRuns10: '10 runs in one day', bFast80: '80 km/h speed', bLong: 'Activity over 3 hours', bestRun: 'Best run',
 }
 const dicts = { sk, en }
 export type Lang = keyof typeof dicts
