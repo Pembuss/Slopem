@@ -1,4 +1,5 @@
 import { openDB, type DBSchema } from 'idb'
+import { profileOf } from './profiles'
 import type { Activity, Pt, Region, Sport } from './types'
 
 export interface Draft { sport: Sport; startedAt: number; points: Pt[] }
@@ -21,8 +22,9 @@ export const dbp = openDB<Schema>('slopes', 1, {
 
 export const saveActivity = async (a: Activity) => (await dbp).put('activities', a)
 export const getActivity = async (id: string) => (await dbp).get('activities', id)
-export const listActivities = async () =>
-  (await (await dbp).getAll('activities')).filter((a) => !a.deleted).sort((a, b) => b.startedAt - a.startedAt)
+/** Non-deleted activities, newest first; pass a profile id to see only that profile's. */
+export const listActivities = async (profileId?: string) =>
+  (await (await dbp).getAll('activities')).filter((a) => !a.deleted && (profileId === undefined || profileOf(a) === profileId)).sort((a, b) => b.startedAt - a.startedAt)
 export const allActivitiesRaw = async () => (await dbp).getAll('activities')
 export async function removeActivity(id: string) {
   const a = await getActivity(id)

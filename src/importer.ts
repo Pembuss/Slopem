@@ -1,5 +1,6 @@
 import { unzipSync, strFromU8 } from 'fflate'
 import { listActivities, saveActivity } from './db'
+import { getActiveId } from './profiles'
 import { computeStats, haversine, legSpeed, robustMax, smoothAlt } from './stats'
 import type { Activity, Pt, Segment, Sport } from './types'
 
@@ -154,12 +155,14 @@ export interface ImportResult { added: number; duplicates: number; failed: numbe
 
 /** Import any number of GPX/KML/KMZ files; duplicates (same start within 5 s) are skipped. */
 export async function importFiles(files: File[], sport: Sport | 'auto'): Promise<ImportResult> {
-  const known = (await listActivities()).map((a) => a.startedAt)
+  const profileId = getActiveId()
+  const known = (await listActivities(profileId)).map((a) => a.startedAt)
   const res: ImportResult = { added: 0, duplicates: 0, failed: 0 }
   for (const f of files) {
     try {
       const act = toActivity(await parseFile(f), sport)
       if (known.some((t) => Math.abs(t - act.startedAt) < 5000)) { res.duplicates++; continue }
+      act.profileId = profileId
       await saveActivity(act)
       known.push(act.startedAt)
       res.added++

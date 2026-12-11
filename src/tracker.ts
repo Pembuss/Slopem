@@ -1,5 +1,6 @@
 import { clearDraft, loadDraft, saveActivity, saveDraft } from './db'
 import { getAutoPause } from './prefs'
+import { getActiveId } from './profiles'
 import { computeStats, haversine, SPEED_LIMIT } from './stats'
 import type { Activity, Pt, Sport } from './types'
 
@@ -111,6 +112,7 @@ class Tracker {
         stats: computeStats(points, sport),
         updatedAt: Date.now(),
         synced: false,
+        profileId: getActiveId(),
       }
       await saveActivity(result)
     }

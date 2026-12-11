@@ -94,3 +94,24 @@ progress { width: 100%; }
 
 .locate { position: absolute; right: 14px; top: -58px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); color: var(--acc); font-size: 26px; box-shadow: var(--shadow); display: grid; place-items: center; }
 select { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); font-size: 16px; flex: 1; }
+
+.mapwrap { position: relative; }
+.map-full.mapwrap { position: absolute; inset: 0; }
+.mapel { position: absolute; inset: 0; }
+.layer-menu { position: absolute; top: 96px; right: 10px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.map.mapwrap .layer-menu, .map.tall .layer-menu { top: 52px; }
+.layer-btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); display: grid; place-items: center; }
+.layer-panel { background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 12px; min-width: 190px; }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 44px; font-weight: 600; font-size: 15px; }
+.switch input { width: 46px; height: 28px; appearance: none; background: var(--surface2); border-radius: 14px; position: relative; transition: background .15s; margin: 0; border: 1px solid var(--line); }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .15s; }
+.switch input:checked { background: var(--go); border-color: var(--go); } .switch input:checked::after { left: 20px; }
+
+.avatar { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-size: 14px; flex: none; }
+.avatar.big { width: 44px; height: 44px; font-size: 24px; }
+.profile-chips { margin-bottom: 8px; } .profile-chips button { flex-direction: row; gap: 6px; font-size: 14px; }
+.prow { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.prow .pick { display: flex; flex: 1; align-items: center; gap: 10px; background: none; border: 0; text-align: left; min-height: 56px; padding: 0; min-width: 0; }
+.prow .grow { display: flex; flex-direction: column; } .prow small { color: var(--go); font-weight: 600; }
+.pform { width: 100%; } .emojis { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.emojis button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); font-size: 22px; } .emojis button.on { border-color: var(--acc); }

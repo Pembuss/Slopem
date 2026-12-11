@@ -44,6 +44,7 @@ export interface Activity {
   updatedAt: number
   synced: boolean
   deleted?: boolean
+  profileId?: string // absent = default profile (data from before profiles existed)
   place?: string // e.g. resort name from an imported Slopes file
 }
 

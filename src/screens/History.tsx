@@ -4,6 +4,8 @@ import { getActivity, listActivities, removeActivity, saveActivity } from '../db
 import { download, toGpx } from '../gpx'
 import { importFiles } from '../importer'
 import { Icon } from '../Icon'
+import { ProfileSwitcher } from '../ProfileSwitcher'
+import { useProfileState } from '../profiles'
 import { useLang, type Key } from '../i18n'
 import { MapView } from '../MapView'
 import { Profile } from '../Profile'
@@ -19,11 +21,12 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
   const [items, setItems] = useState<Activity[]>([])
   const [filter, setFilter] = useState<Sport | 'all'>('all')
   const signedIn = useSignedIn()
+  const { active } = useProfileState()
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [impSport, setImpSport] = useState<Sport | 'auto'>('auto')
-  const reload = () => void listActivities().then(setItems)
-  useEffect(reload, [open])
+  const reload = () => void listActivities(active).then(setItems)
+  useEffect(reload, [open, active])
 
   const shown = useMemo(() => items.filter((a) => filter === 'all' || a.sport === filter), [items, filter])
   const sum = useMemo(() => summarize(shown), [shown])
@@ -42,6 +45,7 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
   return (
     <section>
       <h1 className="title">{t('history')}</h1>
+      <ProfileSwitcher />
       <div className="seg scroll" role="radiogroup" aria-label={t('history')}>
         {(['all', ...SPORTS] as const).map((s) => (
           <button key={s} role="radio" aria-checked={filter === s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>

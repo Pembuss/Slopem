@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { setLang, useLang } from '../i18n'
 import { getAutoPause, setAutoPause } from '../prefs'
+import { BackupCard } from './BackupCard'
+import { VersionCard } from './VersionCard'
+import { ProfilesCard } from './ProfilesCard'
 import { supabase, syncAll, syncConfigured } from '../sync'
 
 export function SettingsScreen() {
@@ -27,9 +30,11 @@ export function SettingsScreen() {
   return (
     <section>
       <h1 className="title">{t('settings')}</h1>
+      <ProfilesCard />
+      <BackupCard />
       <div className="card">
         <h3>{t('language')}</h3>
-        <div className="sports">
+        <div className="seg">
           {(['sk', 'en'] as const).map((l) => <button key={l} className={lang === l ? 'on' : ''} onClick={() => setLang(l)}>{l.toUpperCase()}</button>)}
         </div>
       </div>
@@ -68,7 +73,7 @@ export function SettingsScreen() {
         {msg && <p className="hint">{msg}</p>}
         <p className="hint">{t('privacyNote')}</p>
       </div>
-      <p className="hint small">{t('version')}: {__APP_VERSION__}</p>
+      <VersionCard />
     </section>
   )
 }

@@ -3,6 +3,8 @@ import type { Map as MLMap } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useRef } from 'react'
 import { useTheme } from './hooks'
+import { LayerMenu } from './LayerMenu'
+import { isLayerVisible, useLayerPrefs, type LayerPrefs } from './layerPrefs'
 import { baseStyle, registerProtocol } from './maps'
 import type { Pt, Segment } from './types'
 
@@ -14,14 +16,23 @@ interface Props {
   focus?: number // bump to fly to `me`
   follow?: boolean
   fit?: boolean
+  layerMenu?: boolean
   onReady?: (m: MLMap) => void
   className?: string
 }
 
 const line = (pts: Pt[]) => pts.map((p) => [p.lon, p.lat] as [number, number])
+/** Show/hide basemap layers according to the user's switches. */
+function applyPrefs(m: MLMap, p: LayerPrefs) {
+  for (const l of m.getStyle().layers) {
+    const want = isLayerVisible(l.id, p) ? 'visible' : 'none'
+    if (m.getLayoutProperty(l.id, 'visibility') !== want && (l.id !== 'trail' && !l.id.startsWith('seg-'))) m.setLayoutProperty(l.id, 'visibility', want)
+  }
+}
+
 const empty = { type: 'FeatureCollection', features: [] } as const
 
-export function MapView({ trail = [], segments = [], selected = null, me = null, focus = 0, follow, fit, onReady, className }: Props) {
+export function MapView({ trail = [], segments = [], selected = null, me = null, focus = 0, follow, fit, layerMenu = true, onReady, className }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MLMap | null>(null)
   const marker = useRef<maplibregl.Marker | null>(null)
@@ -30,11 +41,15 @@ export function MapView({ trail = [], segments = [], selected = null, me = null,
   const props = useRef({ trail, segments, selected, follow, fit, me })
   props.current = { trail, segments, selected, follow, fit, me }
   const theme = useTheme()
+  const layerPrefs = useLayerPrefs()
+  const prefsRef = useRef<LayerPrefs>(layerPrefs)
+  prefsRef.current = layerPrefs
 
   /** (Re)create our overlay sources/layers and push the latest data; safe to call repeatedly. */
   const draw = () => {
     const m = map.current
     if (!m || !m.isStyleLoaded()) return
+    applyPrefs(m, prefsRef.current)
     const { trail, segments, selected, follow, fit, me } = props.current
     if (!m.getSource('trail')) {
       m.addSource('trail', { type: 'geojson', data: empty as never })
@@ -86,7 +101,7 @@ export function MapView({ trail = [], segments = [], selected = null, me = null,
     map.current?.setStyle(baseStyle(theme))
   }, [theme])
 
-  useEffect(draw, [trail, segments, selected, follow, fit, me])
+  useEffect(draw, [trail, segments, selected, follow, fit, me, layerPrefs])
 
   // fly to the user's location on request
   useEffect(() => {
@@ -103,5 +118,10 @@ export function MapView({ trail = [], segments = [], selected = null, me = null,
     if (c.length > 1) m.fitBounds(c.reduce((b, x) => b.extend(x), new maplibregl.LngLatBounds(c[0], c[0])), { padding: 50, duration: 500 })
   }, [selected, segments, trail])
 
-  return <div ref={el} className={className ?? 'map'} />
+  return (
+    <div className={`${className ?? 'map'} mapwrap`}>
+      <div ref={el} className="mapel" />
+      {layerMenu && <LayerMenu />}
+    </div>
+  )
 }

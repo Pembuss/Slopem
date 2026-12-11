@@ -5,12 +5,19 @@ import { execSync } from 'node:child_process'
 
 const version = (process.env.GITHUB_SHA ?? (() => { try { return execSync('git rev-parse HEAD').toString() } catch { return 'dev' } })()).trim().slice(0, 7)
 
+const builtAt = new Date().toISOString()
+
 // base './' lets the build work on GitHub Pages under any repo path.
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(version), __BUILD_TIME__: JSON.stringify(builtAt) },
   plugins: [
     react(),
+    {
+      // version.json is fetched uncached by the in-app update check; it is not precached by the service worker
+      name: 'emit-version',
+      generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version, builtAt }) }) },
+    },
     VitePWA({
       registerType: 'prompt',
       manifest: {
@@ -23,7 +30,7 @@ export default defineConfig({
         start_url: './',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
       },
-      workbox: { globPatterns: ['**/*.{js,mjs,css,html,svg,woff2}'], maximumFileSizeToCacheInBytes: 5_000_000 },
+      workbox: { globPatterns: ['**/*.{js,mjs,css,html,svg,woff2,pbf}'], maximumFileSizeToCacheInBytes: 5_000_000 },
     }),
   ],
   test: { environment: 'node' },
