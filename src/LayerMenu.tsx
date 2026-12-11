@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLang, type Key } from './i18n'
-import { LAYER_KEYS, setLayerPref, useLayerPrefs } from './layerPrefs'
+import { LAYER_KEYS, OVERLAY_KEYS, setLayerPref, useLayerPrefs } from './layerPrefs'
+import { overlayLayerIds } from './maps'
 
-const LABEL: Record<string, Key> = { roads: 'layRoads', trails: 'layTrails', green: 'layGreen', water: 'layWater', labels: 'layLabels' }
+const LABEL: Record<string, Key> = { roads: 'layRoads', trails: 'layTrails', hiking: 'layHiking', bike: 'layBike', pistes: 'layPistes', lifts: 'layLifts', green: 'layGreen', water: 'layWater', labels: 'layLabels' }
 
 /** Round button on the map that opens a small panel with layer switches (remembered). */
 export function LayerMenu() {
   const { t } = useLang()
   const prefs = useLayerPrefs()
   const [open, setOpen] = useState(false)
+  const [have, setHave] = useState<Set<string>>(new Set())
+  useEffect(() => { void overlayLayerIds().then(setHave) }, [])
+  const keys = LAYER_KEYS.filter((k) => !OVERLAY_KEYS[k] || have.has(OVERLAY_KEYS[k]!))
   return (
     <div className="layer-menu">
       <button className="layer-btn" aria-label={t('layers')} aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -18,7 +22,7 @@ export function LayerMenu() {
       </button>
       {open && (
         <div className="layer-panel" role="group" aria-label={t('layers')}>
-          {LAYER_KEYS.map((k) => (
+          {keys.map((k) => (
             <label key={k} className="switch">
               <span>{t(LABEL[k])}</span>
               <input type="checkbox" checked={prefs[k]} onChange={(e) => setLayerPref(k, e.target.checked)} />

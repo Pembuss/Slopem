@@ -56,5 +56,6 @@ export interface Region {
   maxZoom: number
   tiles: number
   bytes: number
+  overlay?: boolean // also holds trails-overlay tiles (zoom OVERLAY_MIN..OVERLAY_MAX)
   createdAt: number
 }

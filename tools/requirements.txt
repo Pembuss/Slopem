@@ -1,0 +1,4 @@
+osmium
+mapbox-vector-tile
+shapely
+pmtiles

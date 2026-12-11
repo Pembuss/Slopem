@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string
   readonly VITE_PMTILES_URL?: string
   readonly VITE_PMTILES_MAXZOOM?: string
+  readonly VITE_TRAILS_URL?: string
+  readonly VITE_ROUTES_URL?: string
 }
 
 declare const __APP_VERSION__: string

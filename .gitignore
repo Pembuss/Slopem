@@ -3,3 +3,6 @@ dist
 .env
 .env.*
 !.env.example
+# data extracts used by tools/build-routes.py
+*.osm.pbf
+*.osm

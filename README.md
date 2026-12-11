@@ -3,6 +3,11 @@
 Ski, snowboard, hiking and cycling tracker. React + TypeScript + Vite PWA, ready to wrap with Capacitor.
 
 - **GPS only offline**: recording uses device GPS and stores in IndexedDB; crash-safe draft.
+- **Trails and routes** (map layer switches): footpaths, tracks and cable cars ship in `public/maps/trails.pmtiles`
+  (taken from the Protomaps basemap, zoom 12-14). Hiking and cycling routes, ski pistes and *all* lifts come from
+  OpenStreetMap and are built on your own computer: `pip install -r tools/requirements.txt && python tools/build-routes.py`
+  writes `public/maps/routes.pmtiles` (keep it under 100 MB for GitHub). The app uses it automatically and shows the
+  matching switches only for layers that exist.
 - **Offline maps**: Protomaps PMTiles (OpenStreetMap data). Pan/zoom to an area on the Maps tab and download it.
   Set `VITE_PMTILES_URL` to a PMTiles archive on any static host with HTTP Range support.
 - **Sync (optional)**: Supabase auth + `activities` table with row level security. Run `supabase/schema.sql` once.
