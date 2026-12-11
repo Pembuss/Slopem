@@ -68,6 +68,7 @@ export function SettingsScreen() {
         {msg && <p className="hint">{msg}</p>}
         <p className="hint">{t('privacyNote')}</p>
       </div>
+      <p className="hint small">{t('version')}: {__APP_VERSION__}</p>
     </section>
   )
 }

@@ -27,7 +27,7 @@ const sk = {
   report: 'Report', copy: 'Kopírovať', copied: 'Skopírované', download: 'Stiahnuť', print: 'Tlačiť', close: 'Zavrieť', speedChart: 'Rýchlosť', altChart: 'Výška',
   badges: 'Odznaky', bFirst: 'Prvý záznam', bKm10: '10 km spolu', bKm100: '100 km spolu', bVert10k: '10 000 m klesania', bRuns10: '10 zjazdov v jednom dni', bFast80: 'Rýchlosť 80 km/h', bLong: 'Aktivita nad 3 hodiny', bestRun: 'Najlepší zjazd',
   allSports: 'Všetko', days: 'Dni', activities: 'Aktivity', bestScores: 'Najlepšie výsledky', longest: 'Najdlhšia', bestVerticalDay: 'Klesanie za deň', mostRuns: 'Najviac zjazdov',
-  vertical: 'Prevýšenie', importTitle: 'Import z inej appky', importHint: 'Podporuje záložný súbor Slopes (.slopes), GPX, KMZ a KML (v Slopes: Logbook → ⋯ → Export As). Súbory ostávajú v zariadení.', importAs: 'Importovať ako', importAuto: 'Šport podľa súboru', importDup: 'duplikáty', locate: 'Moja poloha', locating: 'Hľadám polohu…', startBtn: 'ŠTART', hold: 'Pozastavené', runN: 'Zjazd', details: 'Detaily', selectRun: 'Ťukni na zjazd a zobrazí sa na mape.',
+  vertical: 'Prevýšenie', importTitle: 'Import z inej appky', importHint: 'Podporuje záložný súbor Slopes (.slopes), GPX, KMZ a KML (v Slopes: Logbook → ⋯ → Export As). Súbory ostávajú v zariadení.', importAs: 'Importovať ako', importAuto: 'Šport podľa súboru', importDup: 'duplikáty', locate: 'Moja poloha', locating: 'Hľadám polohu…', updateAvail: 'K dispozícii je nová verzia', refresh: 'Obnoviť', version: 'Verzia', startBtn: 'ŠTART', hold: 'Pozastavené', runN: 'Zjazd', details: 'Detaily', selectRun: 'Ťukni na zjazd a zobrazí sa na mape.',
 }
 type Dict = typeof sk
 const en: Dict = {
@@ -57,7 +57,7 @@ const en: Dict = {
   report: 'Report', copy: 'Copy', copied: 'Copied', download: 'Download', print: 'Print', close: 'Close', speedChart: 'Speed', altChart: 'Altitude',
   badges: 'Badges', bFirst: 'First recording', bKm10: '10 km total', bKm100: '100 km total', bVert10k: '10,000 m descent', bRuns10: '10 runs in one day', bFast80: '80 km/h speed', bLong: 'Activity over 3 hours', bestRun: 'Best run',
   allSports: 'All', days: 'Days', activities: 'Activities', bestScores: 'Best scores', longest: 'Longest', bestVerticalDay: 'Descent in a day', mostRuns: 'Most runs',
-  vertical: 'Vertical', importTitle: 'Import from another app', importHint: 'Supports Slopes backup (.slopes), GPX, KMZ and KML (in Slopes: Logbook → ⋯ → Export As). Files stay on your device.', importAs: 'Import as', importAuto: 'Sport from file', importDup: 'duplicates', locate: 'My location', locating: 'Locating…', startBtn: 'START', hold: 'Paused', runN: 'Run', details: 'Details', selectRun: 'Tap a run to show it on the map.',
+  vertical: 'Vertical', importTitle: 'Import from another app', importHint: 'Supports Slopes backup (.slopes), GPX, KMZ and KML (in Slopes: Logbook → ⋯ → Export As). Files stay on your device.', importAs: 'Import as', importAuto: 'Sport from file', importDup: 'duplicates', locate: 'My location', locating: 'Locating…', updateAvail: 'A new version is available', refresh: 'Refresh', version: 'Version', startBtn: 'START', hold: 'Paused', runN: 'Run', details: 'Details', selectRun: 'Tap a run to show it on the map.',
 }
 const dicts = { sk, en }
 export type Lang = keyof typeof dicts

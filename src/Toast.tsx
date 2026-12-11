@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 
-export interface ToastData { msg: string; action?: { label: string; run: () => void } }
+export interface ToastData { msg: string; sticky?: boolean; action?: { label: string; run: () => void } }
 
 export function Toast({ data, onDone }: { data: ToastData | null; onDone: () => void }) {
   useEffect(() => {
-    if (!data) return
+    if (!data || data.sticky) return
     const id = setTimeout(onDone, 6000)
     return () => clearTimeout(id)
   }, [data, onDone])

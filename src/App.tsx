@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
 import { useLang } from './i18n'
 import { tracker } from './tracker'
+import { applyUpdate, initPwa } from './pwa'
 import { Toast, type ToastData } from './Toast'
 import { RecordScreen } from './screens/Record'
 import { HistoryScreen } from './screens/History'
@@ -17,6 +18,10 @@ export function App() {
   const [open, setOpen] = useState<string | null>(null)
   const [toast, setToast] = useState<ToastData | null>(null)
   useEffect(() => { void tracker.restore() }, [])
+  useEffect(() => {
+    initPwa(() => setToast({ msg: t('updateAvail'), sticky: true, action: { label: t('refresh'), run: applyUpdate } }))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <div className="app">
       <main className={tab === 'record' ? 'flush' : ''}>
