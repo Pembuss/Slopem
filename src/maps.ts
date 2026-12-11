@@ -66,20 +66,26 @@ export function registerProtocol() {
   })
 }
 
+const PALETTE = {
+  light: { bg: '#eef1ea', land: '#cfe3b5', nat: '#bcd9a0', water: '#9fcdee', bld: '#d3cfc7', road: '#ffffff', major: '#f4b183', path: '#9b6b43' },
+  dark: { bg: '#161d26', land: '#1d2b24', nat: '#203227', water: '#17324a', bld: '#2a3340', road: '#2e3845', major: '#8a5a3a', path: '#7d6a55' },
+}
+
 /** Label-free style: no glyph/sprite downloads, so a downloaded area renders fully offline. */
-export function baseStyle(): StyleSpecification {
-  const layers: StyleSpecification['layers'] = [{ id: 'bg', type: 'background', paint: { 'background-color': '#e8ecdd' } }]
+export function baseStyle(theme: 'light' | 'dark' = 'light'): StyleSpecification {
+  const c = PALETTE[theme]
+  const layers: StyleSpecification['layers'] = [{ id: 'bg', type: 'background', paint: { 'background-color': c.bg } }]
   if (archive) {
     const src = 'protomaps'
     layers.push(
-      { id: 'earth', type: 'fill', source: src, 'source-layer': 'earth', paint: { 'fill-color': '#e8ecdd' } },
-      { id: 'landuse', type: 'fill', source: src, 'source-layer': 'landuse', paint: { 'fill-color': '#cfe3b5', 'fill-opacity': 0.7 } },
-      { id: 'natural', type: 'fill', source: src, 'source-layer': 'natural', paint: { 'fill-color': '#bcd9a0', 'fill-opacity': 0.8 } },
-      { id: 'water', type: 'fill', source: src, 'source-layer': 'water', paint: { 'fill-color': '#9fcdee' } },
-      { id: 'buildings', type: 'fill', source: src, 'source-layer': 'buildings', minzoom: 13, paint: { 'fill-color': '#c9c5bd' } },
-      { id: 'roads-minor', type: 'line', source: src, 'source-layer': 'roads', filter: ['!', ['in', ['get', 'kind'], ['literal', ['highway', 'major_road', 'path']]]], paint: { 'line-color': '#ffffff', 'line-width': 1.2 } },
-      { id: 'roads-major', type: 'line', source: src, 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['highway', 'major_road']]], paint: { 'line-color': '#f4b183', 'line-width': 2.2 } },
-      { id: 'paths', type: 'line', source: src, 'source-layer': 'roads', filter: ['==', ['get', 'kind'], 'path'], paint: { 'line-color': '#9b6b43', 'line-width': 1, 'line-dasharray': [2, 2] } },
+      { id: 'earth', type: 'fill', source: src, 'source-layer': 'earth', paint: { 'fill-color': c.bg } },
+      { id: 'landuse', type: 'fill', source: src, 'source-layer': 'landuse', paint: { 'fill-color': c.land, 'fill-opacity': 0.7 } },
+      { id: 'natural', type: 'fill', source: src, 'source-layer': 'natural', paint: { 'fill-color': c.nat, 'fill-opacity': 0.8 } },
+      { id: 'water', type: 'fill', source: src, 'source-layer': 'water', paint: { 'fill-color': c.water } },
+      { id: 'buildings', type: 'fill', source: src, 'source-layer': 'buildings', minzoom: 13, paint: { 'fill-color': c.bld } },
+      { id: 'roads-minor', type: 'line', source: src, 'source-layer': 'roads', filter: ['!', ['in', ['get', 'kind'], ['literal', ['highway', 'major_road', 'path']]]], paint: { 'line-color': c.road, 'line-width': 1.2 } },
+      { id: 'roads-major', type: 'line', source: src, 'source-layer': 'roads', filter: ['in', ['get', 'kind'], ['literal', ['highway', 'major_road']]], paint: { 'line-color': c.major, 'line-width': 2.2 } },
+      { id: 'paths', type: 'line', source: src, 'source-layer': 'roads', filter: ['==', ['get', 'kind'], 'path'], paint: { 'line-color': c.path, 'line-width': 1, 'line-dasharray': [2, 2] } },
     )
   }
   return {

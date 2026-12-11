@@ -26,6 +26,7 @@ export function SettingsScreen() {
 
   return (
     <section>
+      <h1 className="title">{t('settings')}</h1>
       <div className="card">
         <h3>{t('language')}</h3>
         <div className="sports">

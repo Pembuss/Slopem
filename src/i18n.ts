@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 const sk = {
-  appName: 'Slopes', record: 'Záznam', history: 'História', maps: 'Mapy', settings: 'Nastavenia',
+  appName: 'Slopes', record: 'Záznam', history: 'Aktivity', maps: 'Mapy', settings: 'Profil',
   ski: 'Lyžovanie', snowboard: 'Snowboard', hike: 'Turistika', bike: 'Bicykel',
   start: 'Štart', pause: 'Pauza', resume: 'Pokračovať', finish: 'Ukončiť', discard: 'Zahodiť',
   distance: 'Vzdialenosť', time: 'Čas', moving: 'V pohybe', speed: 'Rýchlosť', maxSpeed: 'Max. rýchlosť', avgSpeed: 'Priem. rýchlosť',
@@ -26,10 +26,12 @@ const sk = {
   installAndroid: 'Android (Chrome): menu ⋮ → Pridať na plochu / Inštalovať aplikáciu.', installIos: 'iPhone (Safari): tlačidlo Zdieľať → Pridať na plochu.',
   report: 'Report', copy: 'Kopírovať', copied: 'Skopírované', download: 'Stiahnuť', print: 'Tlačiť', close: 'Zavrieť', speedChart: 'Rýchlosť', altChart: 'Výška',
   badges: 'Odznaky', bFirst: 'Prvý záznam', bKm10: '10 km spolu', bKm100: '100 km spolu', bVert10k: '10 000 m klesania', bRuns10: '10 zjazdov v jednom dni', bFast80: 'Rýchlosť 80 km/h', bLong: 'Aktivita nad 3 hodiny', bestRun: 'Najlepší zjazd',
+  allSports: 'Všetko', days: 'Dni', activities: 'Aktivity', bestScores: 'Najlepšie výsledky', longest: 'Najdlhšia', bestVerticalDay: 'Klesanie za deň', mostRuns: 'Najviac zjazdov',
+  vertical: 'Prevýšenie', startBtn: 'ŠTART', hold: 'Pozastavené', runN: 'Zjazd', details: 'Detaily', selectRun: 'Ťukni na zjazd a zobrazí sa na mape.',
 }
 type Dict = typeof sk
 const en: Dict = {
-  appName: 'Slopes', record: 'Record', history: 'History', maps: 'Maps', settings: 'Settings',
+  appName: 'Slopes', record: 'Record', history: 'Activity', maps: 'Maps', settings: 'Profile',
   ski: 'Skiing', snowboard: 'Snowboard', hike: 'Hiking', bike: 'Cycling',
   start: 'Start', pause: 'Pause', resume: 'Resume', finish: 'Finish', discard: 'Discard',
   distance: 'Distance', time: 'Time', moving: 'Moving', speed: 'Speed', maxSpeed: 'Max speed', avgSpeed: 'Avg speed',
@@ -54,6 +56,8 @@ const en: Dict = {
   installAndroid: 'Android (Chrome): menu ⋮ → Add to Home screen / Install app.', installIos: 'iPhone (Safari): Share button → Add to Home Screen.',
   report: 'Report', copy: 'Copy', copied: 'Copied', download: 'Download', print: 'Print', close: 'Close', speedChart: 'Speed', altChart: 'Altitude',
   badges: 'Badges', bFirst: 'First recording', bKm10: '10 km total', bKm100: '100 km total', bVert10k: '10,000 m descent', bRuns10: '10 runs in one day', bFast80: '80 km/h speed', bLong: 'Activity over 3 hours', bestRun: 'Best run',
+  allSports: 'All', days: 'Days', activities: 'Activities', bestScores: 'Best scores', longest: 'Longest', bestVerticalDay: 'Descent in a day', mostRuns: 'Most runs',
+  vertical: 'Vertical', startBtn: 'START', hold: 'Paused', runN: 'Run', details: 'Details', selectRun: 'Tap a run to show it on the map.',
 }
 const dicts = { sk, en }
 export type Lang = keyof typeof dicts

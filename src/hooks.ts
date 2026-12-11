@@ -25,3 +25,17 @@ export function useNow(active: boolean) {
   }, [active])
   return now
 }
+
+export type Theme = 'light' | 'dark'
+/** Follows the system colour scheme. */
+export function useTheme(): Theme {
+  const q = '(prefers-color-scheme: dark)'
+  const [dark, setDark] = useState(matchMedia(q).matches)
+  useEffect(() => {
+    const m = matchMedia(q)
+    const f = () => setDark(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return dark ? 'dark' : 'light'
+}

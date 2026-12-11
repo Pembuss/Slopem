@@ -39,11 +39,11 @@ export function MapsScreen() {
     } finally { setProg(null) }
   }
 
-  if (!PMTILES_URL) return <section><h2>{t('mapsTitle')}</h2><p className="err">{t('noMapSource')}</p></section>
+  if (!PMTILES_URL) return <section><h1 className="title">{t('mapsTitle')}</h1><p className="err">{t('noMapSource')}</p></section>
 
   return (
     <section>
-      <h2>{t('mapsTitle')}</h2>
+      <h1 className="title">{t('mapsTitle')}</h1>
       <p className="hint">{t('mapsHint')}</p>
       <MapView onReady={(m) => { map.current = m; m.on('moveend', refreshEst); refreshEst() }} />
       <div className="row">

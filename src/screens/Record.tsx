@@ -1,18 +1,19 @@
 import { useEffect, useState } from 'react'
-import { useNow, useTracker } from '../hooks'
+import { useNow, useOnline, useTracker } from '../hooks'
 import { useLang, type Key } from '../i18n'
 import { MapView } from '../MapView'
 import { getLastSport, setLastSport } from '../prefs'
-import { computeStats, fmtDist, fmtDur, fmtSpeed } from '../stats'
+import { computeStats, fmtDist, fmtDur } from '../stats'
 import type { ToastData } from '../Toast'
 import { SPORTS, type Activity, type Sport } from '../types'
 
-const ICON: Record<Sport, string> = { ski: '⛷\uFE0F', snowboard: '🏂', hike: '🥾', bike: '🚴' }
+export const ICON: Record<Sport, string> = { ski: '⛷️', snowboard: '🏂', hike: '🥾', bike: '🚴' }
 
 export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; notify: (t: ToastData) => void; onSaved: (a: Activity) => void }) {
   const tr = useTracker()
   const { t } = useLang()
-  const last = getLastSport()
+  const online = useOnline()
+  const [sport, setSport] = useState<Sport>(getLastSport())
   const now = useNow(tr.status === 'recording' && visible)
   const [stats, setStats] = useState(() => computeStats(tr.points, tr.sport))
 
@@ -23,62 +24,78 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
   const pt = tr.points[tr.points.length - 1]
   const errKey: Record<string, Key> = { 'permission-denied': 'gpsDenied', 'gps-error': 'gpsError', 'geolocation-unsupported': 'gpsUnsupported' }
   const snow = tr.sport === 'ski' || tr.sport === 'snowboard'
+  const elapsed = tr.status === 'recording' ? (now - tr.startedAt) / 1000 : stats.elapsed
 
   const acc = tr.lastAcc
   const sig = acc === null ? { k: 'sigNone' as Key, c: 'none' } : acc <= 10 ? { k: 'sigGood' as Key, c: 'good' } : acc <= 25 ? { k: 'sigFair' as Key, c: 'fair' } : { k: 'sigBad' as Key, c: 'bad' }
 
   const finish = async () => {
     const a = await tr.finish()
-    if (a) { notify({ msg: t('toastSaved'), action: { label: t('view'), run: () => onSaved(a) } }) }
+    if (a) notify({ msg: t('toastSaved'), action: { label: t('view'), run: () => onSaved(a) } })
     else notify({ msg: t('toastShort') })
   }
 
+  const speed = tr.liveSpeed != null ? Math.round(tr.liveSpeed * 3.6) : null
+
   return (
     <section className="record">
-      {!active && (
-        <>
-          <p className="hint">{t('quickStart')}</p>
-          <div className="sport-tiles">
-            {SPORTS.map((s) => (
-              <button key={s} className={s === last ? 'on' : ''} onClick={() => { setLastSport(s); tr.start(s) }}>
-                <span className="big-ico" aria-hidden="true">{ICON[s]}</span>{t(s)}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-      {active && <p className={`signal ${sig.c}`}><i />{t('signal')}: {t(sig.k)}{acc !== null ? ` (±${Math.round(acc)} m)` : ''}</p>}
-      {tr.error && <p className="err">{t(errKey[tr.error] ?? 'gpsError')}</p>}
-      {tr.status === 'paused' && tr.points.length > 0 && <p className="hint">{t('resumeDraft')}</p>}
-      {active && !pt && !tr.error && <p className="hint">{t('waitingGps')}</p>}
-      {tr.status === 'recording' && tr.autoPaused && <p className="hint">⏸ {t('autoPaused')}</p>}
-      {tr.status === 'recording' && <p className="hint">{t('screenHint')}</p>}
+      <MapView className="map-full" trail={tr.points} follow={tr.status === 'recording'} />
 
-      {active && (
-        <div className="tiles">
-          <Tile label={t('distance')} v={fmtDist(stats.distance)} />
-          <Tile label={t('time')} v={fmtDur(tr.status === 'recording' ? (now - tr.startedAt) / 1000 : stats.elapsed)} />
-          <Tile label={t('speed')} v={tr.liveSpeed != null ? fmtSpeed(tr.liveSpeed) : '–'} />
-          <Tile label={t('maxSpeed')} v={fmtSpeed(stats.maxSpeed)} />
-          <Tile label={t('altitude')} v={pt?.alt != null ? `${Math.round(pt.alt)} m` : '–'} />
-          <Tile label={snow ? t('runs') : t('ascent')} v={snow ? String(stats.segments.filter((s) => s.kind === 'run').length) : `${Math.round(stats.ascent)} m`} />
-        </div>
-      )}
+      <div className="chips" aria-live="polite">
+        {active && <span className={`chip signal ${sig.c}`}><i />{t('signal')}: {t(sig.k)}{acc !== null ? ` ±${Math.round(acc)} m` : ''}</span>}
+        {!online && <span className="chip warn">{t('offlineMode')}</span>}
+        {tr.status === 'recording' && tr.autoPaused && <span className="chip">⏸ {t('autoPaused')}</span>}
+        {tr.status === 'paused' && <span className="chip">⏸ {t('hold')}</span>}
+      </div>
 
-      <MapView trail={tr.points} follow={tr.status === 'recording'} />
+      <div className="sheet">
+        <div className="grab" aria-hidden="true" />
+        {tr.error && <p className="err">{t(errKey[tr.error] ?? 'gpsError')}</p>}
 
-      {active && (
-        <div className="controls">
-          {tr.status === 'recording' && <button className="big" onClick={() => tr.pause()}>{t('pause')}</button>}
-          {tr.status === 'paused' && <button className="big go" onClick={() => tr.resume()}>{t('resume')}</button>}
-          <button className="big stop" onClick={() => void finish()}>{t('finish')}</button>
-          {tr.status === 'paused' && <button className="ghost" onClick={() => { if (confirm(t('discard') + '?')) void tr.discard() }}>{t('discard')}</button>}
-        </div>
-      )}
+        {!active && (
+          <>
+            <div className="seg" role="radiogroup" aria-label={t('record')}>
+              {SPORTS.map((s) => (
+                <button key={s} role="radio" aria-checked={sport === s} className={sport === s ? 'on' : ''} onClick={() => { setSport(s); setLastSport(s) }}>
+                  <span aria-hidden="true">{ICON[s]}</span>{t(s)}
+                </button>
+              ))}
+            </div>
+            <button className="start-btn" onClick={() => tr.start(sport)}>{t('startBtn')}</button>
+          </>
+        )}
+
+        {active && (
+          <>
+            {tr.status === 'paused' && tr.points.length > 0 && <p className="hint">{t('resumeDraft')}</p>}
+            {!pt && !tr.error && <p className="hint">{t('waitingGps')}</p>}
+            <div className="hero"><b>{speed ?? 0}</b><small>km/h</small></div>
+            <div className="stats3">
+              <Stat label={t('time')} v={fmtDur(elapsed)} />
+              <Stat label={t('distance')} v={fmtDist(stats.distance)} />
+              <Stat label={snow ? t('descent') : t('ascent')} v={`${Math.round(snow ? stats.descent : stats.ascent)} m`} />
+              <Stat label={t('maxSpeed')} v={`${(stats.maxSpeed * 3.6).toFixed(0)} km/h`} />
+              <Stat label={t('altitude')} v={pt?.alt != null ? `${Math.round(pt.alt)} m` : '–'} />
+              <Stat label={snow ? t('runs') : t('moving')} v={snow ? String(stats.segments.filter((s) => s.kind === 'run').length) : fmtDur(stats.movingTime)} />
+            </div>
+            <div className="controls">
+              {tr.status === 'recording' && <button className="round" onClick={() => tr.pause()} aria-label={t('pause')}>⏸</button>}
+              {tr.status === 'paused' && (
+                <>
+                  <button className="pill go" onClick={() => tr.resume()}>{t('resume')}</button>
+                  <button className="pill stop" onClick={() => void finish()}>{t('finish')}</button>
+                  <button className="ghost" onClick={() => { if (confirm(t('discard') + '?')) void tr.discard() }}>{t('discard')}</button>
+                </>
+              )}
+            </div>
+            {tr.status === 'recording' && <p className="hint small">{t('screenHint')}</p>}
+          </>
+        )}
+      </div>
     </section>
   )
 }
 
-const Tile = ({ label, v }: { label: string; v: string }) => (
-  <div className="tile"><small>{label}</small><b>{v}</b></div>
+const Stat = ({ label, v }: { label: string; v: string }) => (
+  <div className="stat"><b>{v}</b><small>{label}</small></div>
 )
