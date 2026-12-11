@@ -7,7 +7,7 @@ export function toGpx(a: Activity): string {
   const pts = a.points
     .map((p) => `<trkpt lat="${p.lat}" lon="${p.lon}">${p.alt !== null ? `<ele>${p.alt.toFixed(1)}</ele>` : ''}<time>${new Date(p.t).toISOString()}</time></trkpt>`)
     .join('')
-  return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Slopes" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(a.sport)} ${new Date(a.startedAt).toISOString()}</name><type>${a.sport}</type><trkseg>${pts}</trkseg></trk></gpx>`
+  return `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Slopem" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>${esc(a.sport)} ${new Date(a.startedAt).toISOString()}</name><type>${a.sport}</type><trkseg>${pts}</trkseg></trk></gpx>`
 }
 
 export function fromGpx(xml: string, sport: Sport): Activity {

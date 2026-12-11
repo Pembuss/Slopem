@@ -1,4 +1,4 @@
-# Slopes
+# Slopem
 
 Ski, snowboard, hiking and cycling tracker. React + TypeScript + Vite PWA, ready to wrap with Capacitor.
 

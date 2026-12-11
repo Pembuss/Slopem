@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 const sk = {
-  appName: 'Slopes', record: 'Záznam', history: 'Aktivity', maps: 'Mapy', settings: 'Profil',
+  appName: 'Slopem', record: 'Záznam', history: 'Aktivity', maps: 'Mapy', settings: 'Profil',
   ski: 'Lyžovanie', snowboard: 'Snowboard', hike: 'Turistika', bike: 'Bicykel',
   start: 'Štart', pause: 'Pauza', resume: 'Pokračovať', finish: 'Ukončiť', discard: 'Zahodiť',
   distance: 'Vzdialenosť', time: 'Čas', moving: 'V pohybe', speed: 'Rýchlosť', maxSpeed: 'Max. rýchlosť', avgSpeed: 'Priem. rýchlosť',
@@ -32,7 +32,7 @@ const sk = {
 }
 type Dict = typeof sk
 const en: Dict = {
-  appName: 'Slopes', record: 'Record', history: 'Activity', maps: 'Maps', settings: 'Profile',
+  appName: 'Slopem', record: 'Record', history: 'Activity', maps: 'Maps', settings: 'Profile',
   ski: 'Skiing', snowboard: 'Snowboard', hike: 'Hiking', bike: 'Cycling',
   start: 'Start', pause: 'Pause', resume: 'Resume', finish: 'Finish', discard: 'Discard',
   distance: 'Distance', time: 'Time', moving: 'Moving', speed: 'Speed', maxSpeed: 'Max speed', avgSpeed: 'Avg speed',
