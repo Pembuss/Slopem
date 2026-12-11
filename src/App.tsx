@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
 import { useLang } from './i18n'
 import { tracker } from './tracker'
-import { applyUpdate, initPwa } from './pwa'
+import { applyUpdate, fetchLatest, initPwa } from './pwa'
 import { Toast, type ToastData } from './Toast'
 import { RecordScreen } from './screens/Record'
 import { HistoryScreen } from './screens/History'
@@ -19,7 +19,7 @@ export function App() {
   const [toast, setToast] = useState<ToastData | null>(null)
   useEffect(() => { void tracker.restore() }, [])
   useEffect(() => {
-    initPwa(() => setToast({ msg: t('updateAvail'), sticky: true, action: { label: t('refresh'), run: applyUpdate } }))
+    initPwa(() => void fetchLatest().then((l) => setToast({ msg: l ? `${t('newVersionAvail')} ${l.version} (${t('build')} ${l.build})` : t('updateAvail'), sticky: true, action: { label: t('refresh'), run: applyUpdate } })))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (

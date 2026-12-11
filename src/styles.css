@@ -115,3 +115,5 @@ select { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .prow .grow { display: flex; flex-direction: column; } .prow small { color: var(--go); font-weight: 600; }
 .pform { width: 100%; } .emojis { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
 .emojis button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); font-size: 22px; } .emojis button.on { border-color: var(--acc); }
+
+.rel ul, .hint ul { margin: 4px 0 10px; padding-left: 20px; } .rel li, .hint li { margin: 2px 0; } .rel small { color: var(--mut); }
