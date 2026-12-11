@@ -10,6 +10,17 @@ export function haversine(a: Pt, b: Pt): number {
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
+/** Max of the speeds after a window-5 median filter: a lone GPS glitch (1-2 samples) cannot set the record. */
+export function robustMax(v: number[]): number {
+  if (v.length < 5) return v.length ? Math.max(...v) : 0 // too short to filter
+  let best = 0
+  for (let i = 2; i < v.length - 2; i++) {
+    const w = v.slice(i - 2, i + 3).sort((a, b) => a - b)
+    best = Math.max(best, w[2])
+  }
+  return best
+}
+
 /** Moving average of altitude to suppress GPS/barometer noise. */
 export function smoothAlt(points: Pt[], window = 5): (number | null)[] {
   return points.map((_, i) => {
@@ -33,7 +44,7 @@ const MOVING_MPS: Record<Sport, number> = { ski: 0.8, snowboard: 0.8, hike: 0.3,
 const ELEV_THRESHOLD = 3 // m hysteresis for ascent/descent
 
 /** Speed between two points: prefer position delta (GPS doppler speed is often null). */
-function legSpeed(a: Pt, b: Pt, d: number): number {
+export function legSpeed(a: Pt, b: Pt, d: number): number {
   const dt = (b.t - a.t) / 1000
   if (dt <= 0) return 0
   return b.speed !== null && b.speed >= 0 ? b.speed : d / dt
@@ -49,12 +60,13 @@ export function detectSegments(points: Pt[], alt: (number | null)[], minVertical
 
   const close = (end: number, kind: 'run' | 'lift') => {
     let distance = 0
-    let maxSpeed = 0
+    const speeds: number[] = []
     for (let i = start + 1; i <= end; i++) {
       const d = haversine(points[i - 1], points[i])
       distance += d
-      maxSpeed = Math.max(maxSpeed, legSpeed(points[i - 1], points[i], d))
+      speeds.push(legSpeed(points[i - 1], points[i], d))
     }
+    const maxSpeed = robustMax(speeds)
     const a0 = alt[start]
     const a1 = alt[end]
     const vertical = a0 !== null && a1 !== null ? Math.abs(a1 - a0) : 0
@@ -91,7 +103,7 @@ export function computeStats(points: Pt[], sport: Sport): Stats {
   const alt = smoothAlt(points)
   let distance = 0
   let movingTime = 0
-  let maxSpeed = 0
+  const legs: number[] = []
   for (let i = 1; i < points.length; i++) {
     const d = haversine(points[i - 1], points[i])
     const dt = (points[i].t - points[i - 1].t) / 1000
@@ -99,8 +111,9 @@ export function computeStats(points: Pt[], sport: Sport): Stats {
     distance += d
     if (v >= MOVING_MPS[sport] && dt > 0 && dt < 60) movingTime += dt
     // ignore physically implausible spikes (limit depends on sport)
-    if (v < SPEED_LIMIT[sport]) maxSpeed = Math.max(maxSpeed, v)
+    if (v < SPEED_LIMIT[sport]) legs.push(v)
   }
+  const maxSpeed = robustMax(legs)
   let ascent = 0
   let descent = 0
   let ref: number | null = null

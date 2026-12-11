@@ -7,7 +7,7 @@ const sk = {
   distance: 'Vzdialenosť', time: 'Čas', moving: 'V pohybe', speed: 'Rýchlosť', maxSpeed: 'Max. rýchlosť', avgSpeed: 'Priem. rýchlosť',
   altitude: 'Výška', ascent: 'Stúpanie', descent: 'Klesanie', runs: 'Zjazdy', lifts: 'Výťahy', run: 'Zjazd', lift: 'Výťah',
   noActivities: 'Zatiaľ žiadne aktivity. Spusti prvý záznam.', delete: 'Zmazať', confirmDelete: 'Naozaj zmazať aktivitu?',
-  exportGpx: 'Exportovať GPX', importGpx: 'Importovať GPX', season: 'Sezóna', total: 'Spolu', records: 'Rekordy',
+  exportGpx: 'Exportovať GPX', importGpx: 'Vybrať súbory', season: 'Sezóna', total: 'Spolu', records: 'Rekordy',
   gpsDenied: 'Prístup k polohe je zamietnutý. Povoľ ho v nastaveniach prehliadača.', gpsError: 'GPS signál nie je dostupný.',
   gpsUnsupported: 'Toto zariadenie nepodporuje GPS.', waitingGps: 'Čakám na GPS signál…', resumeDraft: 'Našiel sa neukončený záznam.',
   offlineMode: 'Offline', online: 'Online', language: 'Jazyk', account: 'Účet', email: 'E-mail', password: 'Heslo',
@@ -27,7 +27,7 @@ const sk = {
   report: 'Report', copy: 'Kopírovať', copied: 'Skopírované', download: 'Stiahnuť', print: 'Tlačiť', close: 'Zavrieť', speedChart: 'Rýchlosť', altChart: 'Výška',
   badges: 'Odznaky', bFirst: 'Prvý záznam', bKm10: '10 km spolu', bKm100: '100 km spolu', bVert10k: '10 000 m klesania', bRuns10: '10 zjazdov v jednom dni', bFast80: 'Rýchlosť 80 km/h', bLong: 'Aktivita nad 3 hodiny', bestRun: 'Najlepší zjazd',
   allSports: 'Všetko', days: 'Dni', activities: 'Aktivity', bestScores: 'Najlepšie výsledky', longest: 'Najdlhšia', bestVerticalDay: 'Klesanie za deň', mostRuns: 'Najviac zjazdov',
-  vertical: 'Prevýšenie', startBtn: 'ŠTART', hold: 'Pozastavené', runN: 'Zjazd', details: 'Detaily', selectRun: 'Ťukni na zjazd a zobrazí sa na mape.',
+  vertical: 'Prevýšenie', importTitle: 'Import z inej appky', importHint: 'Podporuje záložný súbor Slopes (.slopes), GPX, KMZ a KML (v Slopes: Logbook → ⋯ → Export As). Súbory ostávajú v zariadení.', importAs: 'Importovať ako', importAuto: 'Šport podľa súboru', importDup: 'duplikáty', locate: 'Moja poloha', locating: 'Hľadám polohu…', startBtn: 'ŠTART', hold: 'Pozastavené', runN: 'Zjazd', details: 'Detaily', selectRun: 'Ťukni na zjazd a zobrazí sa na mape.',
 }
 type Dict = typeof sk
 const en: Dict = {
@@ -37,7 +37,7 @@ const en: Dict = {
   distance: 'Distance', time: 'Time', moving: 'Moving', speed: 'Speed', maxSpeed: 'Max speed', avgSpeed: 'Avg speed',
   altitude: 'Altitude', ascent: 'Ascent', descent: 'Descent', runs: 'Runs', lifts: 'Lifts', run: 'Run', lift: 'Lift',
   noActivities: 'No activities yet. Start your first recording.', delete: 'Delete', confirmDelete: 'Delete this activity?',
-  exportGpx: 'Export GPX', importGpx: 'Import GPX', season: 'Season', total: 'Total', records: 'Records',
+  exportGpx: 'Export GPX', importGpx: 'Choose files', season: 'Season', total: 'Total', records: 'Records',
   gpsDenied: 'Location access denied. Allow it in the browser settings.', gpsError: 'GPS signal unavailable.',
   gpsUnsupported: 'This device does not support GPS.', waitingGps: 'Waiting for GPS signal…', resumeDraft: 'An unfinished recording was found.',
   offlineMode: 'Offline', online: 'Online', language: 'Language', account: 'Account', email: 'Email', password: 'Password',
@@ -57,7 +57,7 @@ const en: Dict = {
   report: 'Report', copy: 'Copy', copied: 'Copied', download: 'Download', print: 'Print', close: 'Close', speedChart: 'Speed', altChart: 'Altitude',
   badges: 'Badges', bFirst: 'First recording', bKm10: '10 km total', bKm100: '100 km total', bVert10k: '10,000 m descent', bRuns10: '10 runs in one day', bFast80: '80 km/h speed', bLong: 'Activity over 3 hours', bestRun: 'Best run',
   allSports: 'All', days: 'Days', activities: 'Activities', bestScores: 'Best scores', longest: 'Longest', bestVerticalDay: 'Descent in a day', mostRuns: 'Most runs',
-  vertical: 'Vertical', startBtn: 'START', hold: 'Paused', runN: 'Run', details: 'Details', selectRun: 'Tap a run to show it on the map.',
+  vertical: 'Vertical', importTitle: 'Import from another app', importHint: 'Supports Slopes backup (.slopes), GPX, KMZ and KML (in Slopes: Logbook → ⋯ → Export As). Files stay on your device.', importAs: 'Import as', importAuto: 'Sport from file', importDup: 'duplicates', locate: 'My location', locating: 'Locating…', startBtn: 'START', hold: 'Paused', runN: 'Run', details: 'Details', selectRun: 'Tap a run to show it on the map.',
 }
 const dicts = { sk, en }
 export type Lang = keyof typeof dicts

@@ -10,6 +10,8 @@ interface Props {
   trail?: Pt[]
   segments?: Segment[]
   selected?: number | null
+  me?: { lat: number; lon: number } | null
+  focus?: number // bump to fly to `me`
   follow?: boolean
   fit?: boolean
   onReady?: (m: MLMap) => void
@@ -19,20 +21,21 @@ interface Props {
 const line = (pts: Pt[]) => pts.map((p) => [p.lon, p.lat] as [number, number])
 const empty = { type: 'FeatureCollection', features: [] } as const
 
-export function MapView({ trail = [], segments = [], selected = null, follow, fit, onReady, className }: Props) {
+export function MapView({ trail = [], segments = [], selected = null, me = null, focus = 0, follow, fit, onReady, className }: Props) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<MLMap | null>(null)
   const marker = useRef<maplibregl.Marker | null>(null)
+  const meMarker = useRef<maplibregl.Marker | null>(null)
   const fitted = useRef(false)
-  const props = useRef({ trail, segments, selected, follow, fit })
-  props.current = { trail, segments, selected, follow, fit }
+  const props = useRef({ trail, segments, selected, follow, fit, me })
+  props.current = { trail, segments, selected, follow, fit, me }
   const theme = useTheme()
 
   /** (Re)create our overlay sources/layers and push the latest data; safe to call repeatedly. */
   const draw = () => {
     const m = map.current
     if (!m || !m.isStyleLoaded()) return
-    const { trail, segments, selected, follow, fit } = props.current
+    const { trail, segments, selected, follow, fit, me } = props.current
     if (!m.getSource('trail')) {
       m.addSource('trail', { type: 'geojson', data: empty as never })
       m.addSource('segs', { type: 'geojson', data: empty as never })
@@ -49,6 +52,10 @@ export function MapView({ trail = [], segments = [], selected = null, follow, fi
       features: segments.map((s, i) => ({ type: 'Feature', properties: { kind: s.kind, i }, geometry: { type: 'LineString', coordinates: line(trail.slice(s.from, s.to + 1)) } })),
     })
     m.setFilter('seg-sel', ['==', ['get', 'i'], selected ?? -1])
+    if (me && !follow) {
+      meMarker.current ??= new maplibregl.Marker({ color: '#0a84ff' }).setLngLat([me.lon, me.lat]).addTo(m)
+      meMarker.current.setLngLat([me.lon, me.lat])
+    } else if (meMarker.current) { meMarker.current.remove(); meMarker.current = null }
     const last = trail[trail.length - 1]
     if (last && follow) {
       marker.current ??= new maplibregl.Marker({ color: '#0a84ff' }).setLngLat([last.lon, last.lat]).addTo(m)
@@ -68,7 +75,7 @@ export function MapView({ trail = [], segments = [], selected = null, follow, fi
     map.current = m
     m.on('load', () => { draw(); onReady?.(m) })
     m.on('style.load', draw)
-    return () => { m.remove(); map.current = null; marker.current = null }
+    return () => { m.remove(); map.current = null; marker.current = null; meMarker.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -79,7 +86,13 @@ export function MapView({ trail = [], segments = [], selected = null, follow, fi
     map.current?.setStyle(baseStyle(theme))
   }, [theme])
 
-  useEffect(draw, [trail, segments, selected, follow, fit])
+  useEffect(draw, [trail, segments, selected, follow, fit, me])
+
+  // fly to the user's location on request
+  useEffect(() => {
+    const m = map.current, h = props.current.me
+    if (m && h && focus > 0) m.flyTo({ center: [h.lon, h.lat], zoom: Math.max(m.getZoom(), 14), padding: { bottom: 220, top: 0, left: 0, right: 0 } })
+  }, [focus])
 
   // zoom to a selected run
   useEffect(() => {

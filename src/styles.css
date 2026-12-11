@@ -91,3 +91,6 @@ progress { width: 100%; }
 }
 
 .maplibregl-ctrl-top-right { top: calc(env(safe-area-inset-top) + 46px); }
+
+.locate { position: absolute; right: 14px; top: -58px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: var(--surface); color: var(--acc); font-size: 26px; box-shadow: var(--shadow); display: grid; place-items: center; }
+select { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); font-size: 16px; flex: 1; }

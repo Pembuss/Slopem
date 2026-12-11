@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeStats } from './stats'
+import { computeStats, robustMax } from './stats'
 import type { Pt } from './types'
 
 // Synthetic day: lift up 200 m, ski down 200 m, twice. ~1 s sampling compressed to 5 s.
@@ -31,4 +31,13 @@ describe('computeStats', () => {
   it('handles tiny input', () => {
     expect(computeStats([], 'bike').distance).toBe(0)
   })
+})
+
+describe('robustMax', () => {
+  it('ignores a lone glitch but keeps sustained speed', () => {
+    expect(robustMax([5, 5, 5, 150, 5, 5, 5])).toBe(5)
+    expect(robustMax([5, 5, 150, 150, 5, 5, 5])).toBe(5) // two glitchy samples in a row
+    expect(robustMax([5, 20, 21, 22, 23, 5, 5])).toBe(21)
+  })
+  it('handles short input', () => { expect(robustMax([])).toBe(0); expect(robustMax([3, 4])).toBe(4) })
 })

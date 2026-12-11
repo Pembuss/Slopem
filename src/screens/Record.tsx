@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNow, useOnline, useTracker } from '../hooks'
+import { useLocate, useNow, useOnline, useTracker } from '../hooks'
 import { useLang, type Key } from '../i18n'
 import { MapView } from '../MapView'
 import { getLastSport, setLastSport } from '../prefs'
@@ -13,6 +13,7 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
   const tr = useTracker()
   const { t } = useLang()
   const online = useOnline()
+  const loc = useLocate(visible)
   const [sport, setSport] = useState<Sport>(getLastSport())
   const now = useNow(tr.status === 'recording' && visible)
   const [stats, setStats] = useState(() => computeStats(tr.points, tr.sport))
@@ -39,7 +40,7 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
 
   return (
     <section className="record">
-      <MapView className="map-full" trail={tr.points} follow={tr.status === 'recording'} />
+      <MapView className="map-full" trail={tr.points} follow={tr.status === 'recording'} me={loc.here} focus={loc.n} />
 
       <div className="chips" aria-live="polite">
         {active && <span className={`chip signal ${sig.c}`}><i />{t('signal')}: {t(sig.k)}{acc !== null ? ` ±${Math.round(acc)} m` : ''}</span>}
@@ -50,6 +51,8 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
 
       <div className="sheet">
         <div className="grab" aria-hidden="true" />
+        <button className="locate" onClick={loc.locate} aria-label={t('locate')} disabled={loc.busy}>{loc.busy ? '…' : '◎'}</button>
+        {loc.error && !tr.error && <p className="err">{t(errKey[loc.error] ?? 'gpsError')}</p>}
         {tr.error && <p className="err">{t(errKey[tr.error] ?? 'gpsError')}</p>}
 
         {!active && (

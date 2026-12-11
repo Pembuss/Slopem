@@ -44,6 +44,7 @@ export interface Activity {
   updatedAt: number
   synced: boolean
   deleted?: boolean
+  place?: string // e.g. resort name from an imported Slopes file
 }
 
 export interface Region {

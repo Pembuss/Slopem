@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { computeBadges } from '../badges'
 import { getActivity, listActivities, removeActivity, saveActivity } from '../db'
-import { download, fromGpx, toGpx } from '../gpx'
+import { download, toGpx } from '../gpx'
+import { importFiles } from '../importer'
 import { Icon } from '../Icon'
 import { useLang, type Key } from '../i18n'
 import { MapView } from '../MapView'
@@ -20,6 +21,7 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
   const signedIn = useSignedIn()
   const file = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
+  const [impSport, setImpSport] = useState<Sport | 'auto'>('auto')
   const reload = () => void listActivities().then(setItems)
   useEffect(reload, [open])
 
@@ -31,13 +33,10 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
 
   if (open) return <Detail id={open} onBack={() => setOpen(null)} />
 
-  const importFile = async (f: File) => {
-    try {
-      const sport = (prompt(SPORTS.join(' / '), 'hike') as Sport) || 'hike'
-      if (!SPORTS.includes(sport)) throw new Error('sport')
-      await saveActivity(fromGpx(await f.text(), sport))
-      setMsg(t('importOk')); reload()
-    } catch { setMsg(t('importFail')) }
+  const doImport = async (files: File[]) => {
+    const r = await importFiles(files, impSport)
+    setMsg(`${t('importOk')}: ${r.added}` + (r.duplicates ? ` · ${t('importDup')}: ${r.duplicates}` : '') + (r.failed ? ` · ${t('importFail')}: ${r.failed}` : ''))
+    reload()
   }
 
   return (
@@ -86,7 +85,7 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
                 <span className="grow">
                   <b>{new Date(a.startedAt).toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'numeric' })} · {new Date(a.startedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</b>
                   <small>
-                    {runs > 0 ? `${runs}× ${t('run').toLowerCase()} · ` : ''}{fmtDist(a.stats.distance)} · ↓{Math.round(a.stats.descent)} m · {fmtSpeed(a.stats.maxSpeed)}
+                    {a.place ? `${a.place} · ` : ''}{runs > 0 ? `${runs}× ${t('run').toLowerCase()} · ` : ''}{fmtDist(a.stats.distance)} · ↓{Math.round(a.stats.descent)} m · {fmtSpeed(a.stats.maxSpeed)}
                     {signedIn && !a.synced ? ` · ${t('unsynced')}` : ''}
                   </small>
                 </span>
@@ -105,10 +104,18 @@ export function HistoryScreen({ open, setOpen }: { open: string | null; setOpen:
         </div>
       )}
 
-      <div className="row">
-        <button className="ghost" onClick={() => file.current?.click()}>{t('importGpx')}</button>
-        <input ref={file} type="file" accept=".gpx,application/gpx+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importFile(f); e.target.value = '' }} />
-        {msg && <small>{msg}</small>}
+      <div className="card">
+        <h2>{t('importTitle')}</h2>
+        <p className="hint">{t('importHint')}</p>
+        <div className="row">
+          <select aria-label={t('importAs')} value={impSport} onChange={(e) => setImpSport(e.target.value as Sport | 'auto')}>
+            <option value="auto">{t('importAuto')}</option>
+            {SPORTS.map((x) => <option key={x} value={x}>{t(x)}</option>)}
+          </select>
+          <button className="ghost" onClick={() => file.current?.click()}>{t('importGpx')}</button>
+        </div>
+        <input ref={file} type="file" multiple accept=".slopes,.gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden onChange={(e) => { const f = Array.from(e.target.files ?? []); if (f.length) void doImport(f); e.target.value = '' }} />
+        {msg && <p className="hint" role="status">{msg}</p>}
       </div>
     </section>
   )
@@ -129,7 +136,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
     <section>
       <button className="back" onClick={onBack}><Icon name="back" />{t('back')}</button>
       <h1 className="title">{ICON[a.sport]} {t(a.sport)}</h1>
-      <p className="hint">{new Date(a.startedAt).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(a.startedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}–{new Date(a.endedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p>
+      <p className="hint">{a.place ? `${a.place} · ` : ''}{new Date(a.startedAt).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · {new Date(a.startedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}–{new Date(a.endedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}</p>
 
       <MapView className="map tall" trail={a.points} segments={s.segments} selected={sel} fit />
 
