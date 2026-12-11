@@ -29,7 +29,7 @@ COLOURS = {'red', 'blue', 'green', 'yellow', 'white', 'black', 'orange', 'purple
 HIKING = {'hiking', 'foot'}
 BIKE = {'bicycle', 'mtb'}
 BIG_NETWORKS = {'iwn', 'nwn', 'rwn', 'icn', 'ncn', 'rcn'}  # shown from low zoom; local routes appear when zoomed in
-LIFTS = {'cable_car', 'gondola', 'chair_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet', 'mixed_lift', 'zip_line'}
+LIFTS = {'cable_car', 'gondola', 'chair_lift', 'drag_lift', 't-bar', 'j-bar', 'platter', 'rope_tow', 'magic_carpet', 'mixed_lift'}
 
 
 def merc(lon, lat):
