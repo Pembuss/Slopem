@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocate, useNow, useOnline, useTracker } from '../hooks'
 import { useLang, type Key } from '../i18n'
+import { DimOverlay } from '../DimOverlay'
 import { MapView } from '../MapView'
 import { getLastSport, setLastSport } from '../prefs'
 import { computeStats, fmtDist, fmtDur } from '../stats'
@@ -14,6 +15,7 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
   const { t } = useLang()
   const online = useOnline()
   const loc = useLocate(visible)
+  const [dim, setDim] = useState(false)
   const [sport, setSport] = useState<Sport>(getLastSport())
   const now = useNow(tr.status === 'recording' && visible)
   const [stats, setStats] = useState(() => computeStats(tr.points, tr.sport))
@@ -36,6 +38,8 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
     else notify({ msg: t('toastShort') })
   }
 
+  // seconds since the last GPS fix of any quality; the system pauses the page when the phone is locked
+  const fixAge = tr.status === 'recording' && tr.lastFixAt ? Math.round((now - tr.lastFixAt) / 1000) : 0
   const speed = tr.liveSpeed != null ? Math.round(tr.liveSpeed * 3.6) : null
 
   return (
@@ -46,6 +50,7 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
         {active && <span className={`chip signal ${sig.c}`}><i />{t('signal')}: {t(sig.k)}{acc !== null ? ` ±${Math.round(acc)} m` : ''}</span>}
         {!online && <span className="chip warn">{t('offlineMode')}</span>}
         {tr.status === 'recording' && tr.autoPaused && <span className="chip">⏸ {t('autoPaused')}</span>}
+        {fixAge >= 20 && <span className="chip warn">⚠ {t('noFix')} {fixAge} s</span>}
         {tr.status === 'paused' && <span className="chip">⏸ {t('hold')}</span>}
       </div>
 
@@ -65,6 +70,7 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
               ))}
             </div>
             <button className="start-btn" onClick={() => tr.start(sport)}>{t('startBtn')}</button>
+            {/iPhone|iPad|iPod/.test(navigator.userAgent) && <p className="hint small">{t('screenHintIos')}</p>}
           </>
         )}
 
@@ -91,10 +97,16 @@ export function RecordScreen({ visible, notify, onSaved }: { visible: boolean; n
                 </>
               )}
             </div>
-            {tr.status === 'recording' && <p className="hint small">{t('screenHint')}</p>}
+            {tr.status === 'recording' && (
+              <>
+                <div className="row center"><button className="ghost" onClick={() => setDim(true)}>🌙 {t('dimBtn')}</button></div>
+                <p className="hint small">{t('screenHint')}</p>
+              </>
+            )}
           </>
         )}
       </div>
+      {dim && <DimOverlay elapsed={elapsed} distance={stats.distance} onClose={() => setDim(false)} />}
     </section>
   )
 }

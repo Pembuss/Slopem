@@ -21,6 +21,8 @@ export interface Segment {
   avgSpeed: number // m/s
 }
 
+export interface Gap { from: number; to: number; seconds: number } // indices of the points around the gap
+
 export interface Stats {
   distance: number
   elapsed: number
@@ -32,6 +34,7 @@ export interface Stats {
   maxAlt: number | null
   minAlt: number | null
   segments: Segment[]
+  gaps?: Gap[] // stretches without GPS fixes (e.g. the phone suspended the page)
 }
 
 export interface Activity {

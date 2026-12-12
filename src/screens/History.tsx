@@ -163,6 +163,13 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
 
       <Profile points={a.points} />
 
+      {(s.gaps?.length ?? 0) > 0 && (
+        <div className="card warn-card" role="note">
+          <b>⚠ {t('gapsTitle')}: {s.gaps!.length}× · {fmtDur(s.gaps!.reduce((q, g) => q + g.seconds, 0))}</b>
+          <p className="hint">{t('gapsHint')}</p>
+        </div>
+      )}
+
       {runs.length > 0 && (
         <>
           <h2>{t('runs')} ({runs.length})</h2>

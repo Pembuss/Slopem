@@ -1,4 +1,4 @@
-import type { Pt, Segment, Sport, Stats } from './types'
+import type { Gap, Pt, Segment, Sport, Stats } from './types'
 
 const R = 6371008.8
 const rad = (d: number) => (d * Math.PI) / 180
@@ -8,6 +8,20 @@ export function haversine(a: Pt, b: Pt): number {
   const dLon = rad(b.lon - a.lon)
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+/** A gap is a pause far longer than the normal sampling interval (min. 60 s): no distance or speed is credited across it. */
+export function findGaps(points: Pt[]): Gap[] {
+  if (points.length < 3) return []
+  const dts = points.slice(1).map((p, i) => (p.t - points[i].t) / 1000).filter((d) => d > 0).sort((a, b) => a - b)
+  const median = dts[Math.floor(dts.length / 2)] ?? 1
+  const limit = Math.max(60, median * 15)
+  const gaps: Gap[] = []
+  for (let i = 1; i < points.length; i++) {
+    const dt = (points[i].t - points[i - 1].t) / 1000
+    if (dt > limit) gaps.push({ from: i - 1, to: i, seconds: dt })
+  }
+  return gaps
 }
 
 /** Max of the speeds after a window-5 median filter: a lone GPS glitch (1-2 samples) cannot set the record. */
@@ -104,7 +118,10 @@ export function computeStats(points: Pt[], sport: Sport): Stats {
   let distance = 0
   let movingTime = 0
   const legs: number[] = []
+  const gaps = findGaps(points)
+  const gapAt = new Set(gaps.map((g) => g.to))
   for (let i = 1; i < points.length; i++) {
+    if (gapAt.has(i)) continue // no GPS data between these two fixes
     const d = haversine(points[i - 1], points[i])
     const dt = (points[i].t - points[i - 1].t) / 1000
     const v = legSpeed(points[i - 1], points[i], d)
@@ -136,6 +153,7 @@ export function computeStats(points: Pt[], sport: Sport): Stats {
     maxAlt: alts.length ? Math.max(...alts) : null,
     minAlt: alts.length ? Math.min(...alts) : null,
     segments,
+    gaps,
   }
 }
 

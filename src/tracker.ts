@@ -14,6 +14,7 @@ class Tracker {
   status: 'idle' | 'recording' | 'paused' = 'idle'
   error: string | null = null
   lastAcc: number | null = null // accuracy of the latest fix, m
+  lastFixAt = 0 // wall-clock time of the latest fix of any quality, ms (0 = none yet)
   liveSpeed: number | null = null // m/s, from GPS or derived from the last two points
   autoPaused = false
   private stillSince: number | null = null
@@ -54,6 +55,8 @@ class Tracker {
       (e) => { this.error = e.code === 1 ? 'permission-denied' : 'gps-error'; this.emit() },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
     )
+    this.hook()
+    this.lastFixAt = 0
     void this.lockScreen()
     this.emit()
   }
@@ -68,6 +71,7 @@ class Tracker {
   private onPos(p: GeolocationPosition) {
     const c = p.coords
     this.lastAcc = c.accuracy
+    this.lastFixAt = Date.now()
     if (c.accuracy > 40) { this.emit(); return } // drop poor fixes, but keep the signal indicator live
     const last = this.points[this.points.length - 1]
     let derived: number | null = null
@@ -91,7 +95,7 @@ class Tracker {
     }
     if (this.autoPaused) { this.emit(); return } // standing still: GPS drift must not add distance
     this.points.push({ t: p.timestamp, lat: c.latitude, lon: c.longitude, alt: c.altitude, speed: c.speed ?? derived, acc: c.accuracy })
-    if (++this.sinceSave >= 10) { this.sinceSave = 0; void this.persist() }
+    if (++this.sinceSave >= 5) { this.sinceSave = 0; void this.persist() }
     this.emit()
   }
 
@@ -148,6 +152,19 @@ class Tracker {
 
   private async lockScreen() {
     try { this.wake = (await navigator.wakeLock?.request('screen')) ?? null } catch { /* not critical */ }
+  }
+
+  /** The browser drops the screen wake lock whenever the page is hidden, so it has to be requested again on return. */
+  private onVisibility = () => {
+    if (document.visibilityState === 'hidden') { void this.persist(); return }
+    if (this.status === 'recording') { this.wake = null; void this.lockScreen(); this.emit() }
+  }
+  private hooked = false
+  private hook() {
+    if (this.hooked) return
+    this.hooked = true
+    document.addEventListener('visibilitychange', this.onVisibility)
+    addEventListener('pagehide', () => { void this.persist() })
   }
 }
 

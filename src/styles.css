@@ -117,3 +117,9 @@ select { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px sol
 .emojis button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--surface2); font-size: 22px; } .emojis button.on { border-color: var(--acc); }
 
 .rel ul, .hint ul { margin: 4px 0 10px; padding-left: 20px; } .rel li, .hint li { margin: 2px 0; } .rel small { color: var(--mut); }
+
+.dim { position: fixed; inset: 0; background: #000; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dim-info { display: flex; flex-direction: column; align-items: center; color: #2a2a2a; } .dim-info b { font-size: 56px; } .dim-info span { font-size: 22px; }
+.dim p { color: #2a2a2a; font-size: 14px; }
+.row.center { justify-content: center; margin: 4px 0; }
+.warn-card { border-left: 4px solid #f2b134; }
